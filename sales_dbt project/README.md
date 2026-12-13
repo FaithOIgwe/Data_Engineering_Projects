@@ -72,6 +72,13 @@ PASS  refund_rate_2025                  What share of creator sales was refunded
 
 When a definition changes, this is what shows which answers moved.
 
+## Fits the rest of the stack
+
+`rpt_deal_health_for_crm` gives every open deal one health flag (owner left, missing amount, close date passed,
+stale, or healthy) so it can be written back onto the HubSpot deal. Design files for that Hightouch sync, an Omni
+topic with AI context, dbt Cloud jobs and Slack alerts are in **[integrations/](integrations/README.md)**. They are
+written to each tool's documented shape but have not been run against the live services.
+
 ## Run it
 
 Everything runs locally on DuckDB, no warehouse or account needed. The SQL uses dbt's

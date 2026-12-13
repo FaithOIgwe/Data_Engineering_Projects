@@ -148,3 +148,18 @@ models:
     columns:
       - name: stage_id
         data_tests: [unique, not_null]
+
+  - name: rpt_deal_health_for_crm
+    description: >
+      One row per open deal with a single health_flag, intended to be written back to HubSpot custom
+      properties by Hightouch. Flags in priority order: owner_left_company, missing_amount, close_date_passed,
+      stale_in_stage, healthy. Stale and past-due use the definitions in fct_deals.
+    columns:
+      - name: deal_id
+        data_tests: [unique, not_null]
+      - name: health_flag
+        description: The single most urgent problem with the deal, or healthy.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['owner_left_company', 'missing_amount', 'close_date_passed', 'stale_in_stage', 'healthy']

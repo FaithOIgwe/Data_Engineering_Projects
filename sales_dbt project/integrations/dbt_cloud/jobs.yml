@@ -1,0 +1,27 @@
+# Job definitions as they would be configured in dbt Cloud, kept in the repo so the setup is reviewable.
+# They mirror .github/workflows/sales-pipeline-analytics.yml. NOT applied to a live dbt Cloud account.
+jobs:
+  - name: CI - slim build on pull request
+    trigger: pull_request
+    environment: ci
+    commands:
+      - dbt build --select state:modified+ --defer --state ./prod-artifacts
+
+  - name: Nightly production build
+    trigger: schedule
+    schedule: "0 4 * * *"          # after HubSpot and commerce ingestion
+    environment: production
+    commands:
+      - dbt source freshness
+      - dbt build --exclude resource_type:seed
+      - dbt docs generate
+    notifications:
+      on_failure: ["slack:#data-alerts"]
+    notes: fct_pipeline_daily is incremental; run with --full-refresh monthly or after a stage definition change.
+
+  - name: Weekday sales marts refresh
+    trigger: schedule
+    schedule: "0 12-22 * * 1-5"
+    environment: production
+    commands:
+      - dbt build --select +fct_pipeline_daily +rpt_deal_health_for_crm

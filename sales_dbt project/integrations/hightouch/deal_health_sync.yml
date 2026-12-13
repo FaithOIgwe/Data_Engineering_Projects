@@ -1,0 +1,18 @@
+# Reverse ETL design: push rpt_deal_health_for_crm back to HubSpot so reps see the flag on the deal.
+# Hightouch syncs are normally set up in its UI or API. This file records the intended configuration so it can
+# be reviewed. It has NOT been applied to a live Hightouch workspace.
+sync:
+  name: Deal health -> HubSpot deals
+  model: rpt_deal_health_for_crm        # a Hightouch model over this dbt model
+  destination: hubspot
+  object: deals
+  mode: upsert
+  primary_key: deal_id                  # matches the HubSpot deal record id
+  schedule: every 1 hour, weekdays
+  field_mappings:
+    - {from: health_flag,             to: data_health_flag}         # custom deal property (dropdown)
+    - {from: days_since_stage_change, to: days_since_stage_change}  # custom deal property (number)
+    - {from: is_stale,                to: is_stale}                 # custom deal property (checkbox)
+  guardrails:
+    - Never write amount, stage, owner or close date. The sync only writes the three read-only flags above.
+    - Alert in Slack if more than 20% of open deals change flag in a single run. That is more likely a model change than real behaviour.

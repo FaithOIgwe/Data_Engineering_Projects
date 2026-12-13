@@ -31,3 +31,12 @@ jobs:
         run: DBT_PROFILES_DIR=. dbt build --select fct_pipeline_daily+
       - name: Semantic layer answers the golden questions
         run: make questions
+      - name: Tell Slack if the main branch build fails
+        if: failure() && github.ref == 'refs/heads/main'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then echo "SLACK_WEBHOOK_URL not set, skipping"; exit 0; fi
+          curl -sS -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\":red_circle: sales-pipeline-analytics build failed on main: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+            "$SLACK_WEBHOOK_URL"

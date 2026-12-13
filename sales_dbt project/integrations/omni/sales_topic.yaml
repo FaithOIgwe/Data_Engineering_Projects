@@ -1,0 +1,29 @@
+# Omni topic for the sales semantic layer, with AI context. Names match the MetricFlow metrics in
+# models/semantic/sem_sales.yml so a person, Omni's AI and an MCP-connected tool all use the same definitions.
+# Illustrative: check the exact keys against Omni's current model docs and validate in the Omni IDE.
+# It has NOT been loaded into an Omni workspace.
+topic: sales_performance
+label: Sales performance
+base_view: fct_deals
+ai_context: |
+  Use this topic for questions about deals, pipeline, win rate, bookings and sales cycle.
+  - "Win rate" is deals_won / deals_closed by HubSpot close date. Use win_rate_by_amount only when asked about value.
+  - "Bookings" is bookings_usd, by close date, on won new-business deals.
+  - Open pipeline is a point-in-time balance. Take the last day of the period; never add it across days.
+  - Sales cycle (avg_sales_cycle_days) uses when the deal actually entered a closed stage, not the editable close date.
+  - Conversion questions about leads use the lead_funnel cohort metrics, reported by the month the contact became a lead.
+  - If the question is about data quality ("which deals need fixing"), use rpt_deal_health_for_crm.
+joins:
+  - {view: dim_owners,    on: fct_deals.current_owner_id = dim_owners.owner_id}
+  - {view: dim_companies, on: fct_deals.company_id = dim_companies.company_id}
+  - {view: rpt_deal_health_for_crm, on: fct_deals.deal_id = rpt_deal_health_for_crm.deal_id}
+metrics_from_dbt_semantic_layer:
+  - deals_created
+  - deals_won
+  - deals_closed
+  - bookings_usd
+  - win_rate
+  - win_rate_by_amount
+  - avg_sales_cycle_days
+  - open_pipeline_usd
+  - weighted_open_pipeline_usd
